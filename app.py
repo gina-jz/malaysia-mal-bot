@@ -95,9 +95,9 @@ UI_TEXT = {
     "no_pdf": "No PDF files found in the mal_docs folder." if is_en else "mal_docs 資料夾內沒有找到 PDF 檔案",
     "clear_btn": "Clear Chat History" if is_en else "清除對話紀錄",
     "welcome": (
-        "Hello! Ask me anything about Malaysia NPRA MAL registration (Health Supplements & Natural Products), DRGD requirements, ingredient limits/OTC classification risk, or labelling rules."
+        "Hello! Ask me anything about Malaysia NPRA MAL registration (Health Supplements & Natural Products) or labelling rules."
         if is_en else
-        "你好！請直接輸入關於馬來西亞 NPRA MAL 註冊（保健品／傳統草藥）、DRGD 規範、原料每日上限（防誤判 OTC）或標籤規定與變更程序的問題。"
+        "你好！請直接輸入關於馬來西亞 NPRA MAL 註冊（保健品／傳統草藥）或標籤規定的問題。"
     ),
     "expander_label": (
         "📚 View Regulatory Sources & Excerpts (Yellow = Key References)"
