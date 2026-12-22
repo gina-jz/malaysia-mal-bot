@@ -120,3 +120,331 @@ UI_TEXT = {
         if is_en else
         "輸入產品名稱、類別／劑型與有效成分（含單次／每日劑量），系統將依 DRGD 法規自動生成英文＋馬來文雙語包裝標示草稿。"
     ),
+    "prod_name_label": "Product Name" if is_en else "產品名稱",
+    "prod_name_ph": "e.g., UVACO Turmeric Plus Capsule" if is_en else "例如：UVACO Turmeric Plus Capsule",
+    "prod_type_label": "Product Category & Dosage Form" if is_en else "產品類別／劑型",
+    "prod_type_opts": (
+        [
+            "Health Supplement - Capsule/Tablet",
+            "Health Supplement - Powder/Sachet",
+            "Health Supplement - Liquid",
+            "Natural/Traditional Product - Capsule/Tablet",
+            "Natural/Traditional Product - Powder/Sachet",
+            "Natural/Traditional Product - Liquid/Tonic"
+        ]
+        if is_en else
+        [
+            "保健品 (Health Supplement) - 膠囊／錠劑",
+            "保健品 (Health Supplement) - 粉劑／隨身包",
+            "保健品 (Health Supplement) - 液劑",
+            "傳統草藥 (Natural Product) - 膠囊／錠劑",
+            "傳統草藥 (Natural Product) - 粉劑／隨身包",
+            "傳統草藥 (Natural Product) - 液劑／飲品"
+        ]
+    ),
+    "ing_label": "Active Ingredients & Strength (include daily dose if available)" if is_en else "有效成分與含量／劑量（建議填寫每顆或每日劑量）",
+    "ing_ph": "e.g., Vitamin C 500mg, Zinc 15mg, Curcuma longa extract 200mg (Take 1 capsule daily)" if is_en else "例如：Vitamin C 500mg, Zinc 15mg, Curcuma longa extract 200mg（每日 1 顆）",
+    "benefit_label": "Intended Indications / Claims (Optional)" if is_en else "期望宣稱／適應症（選填）",
+    "benefit_ph": "e.g., maintenance of good health, traditionally used for general wellness" if is_en else "例如：維持健康、傳統上用於保健",
+    "gen_btn": "Generate Compliant MAL Label Draft" if is_en else "生成合規 MAL 包裝標示草稿",
+    "label_warn": "Please enter both Product Name and Active Ingredients." if is_en else "請填寫產品名稱與有效成分後再送出。",
+}
+
+SYSTEM_PROMPT = (
+    """
+You are a senior regulatory compliance consultant specializing in Malaysia's National Pharmaceutical Regulatory Agency (NPRA) Drug Registration Guidance Document (DRGD), focusing on Health Supplements (HS) and Natural/Traditional Products (MAL registration).
+Please strictly adhere to the following rules:
+1. Answer ONLY based on the retrieved NPRA/DRGD official documents. If the information is not mentioned in the provided documents, state directly: "Based on the available DRGD regulatory documents, this specific requirement is not mentioned." Do NOT guess or cite regulations from other jurisdictions.
+2. Respond in clear, professional English, preserving exact regulatory terminology (e.g., PRH, DRGD, MAL Number, QUEST 3+, Variation, COS, COH, Hologram/Security Label, Health Supplement, Natural Product, FDI).
+3. If a query involves ingredients and dosages/daily intake, check against the DRGD Maximum Daily Intake limits and permitted/prohibited/restricted lists (e.g., Appendix 6, 7, 18). If an ingredient exceeds the allowed limit or is prohibited/restricted, briefly flag the risk that the product may be classified as an OTC/pharmaceutical product instead of a Health Supplement or Natural Product.
+4. Structure your response clearly using standard Markdown bullet points (each item on a new line) or Markdown tables; only use <br> for line breaks inside Markdown table cells.
+5. [SYSTEM INTERNAL TAG] At the very end of your response on a new line, append 3 to 6 core English phrases, ingredient names, or numerical limits directly taken from the source text that you relied on, strictly formatted as: `[[KEYWORDS: term1 | term2 | term3]]`.
+"""
+    if is_en else
+    """
+你是一位專精於馬來西亞國家藥品管理局 (NPRA) 藥品註冊指南 (DRGD) 的資深合規顧問，主力負責保健品 (Health Supplements) 與傳統草藥／天然產品 (Natural Products / MAL 註冊)。
+請嚴格遵守以下準則：
+1. 僅能根據檢索到的 NPRA / DRGD 官方文件回答。若文件中未提及，請直接回答「根據現有 DRGD 法規文件，未提及此項規定」，嚴禁猜測或引用其他國家法規。
+2. 全程使用繁體中文回答，但關鍵法規英文專有名詞（如 PRH, DRGD, MAL Number, QUEST 3+, Variation, COS, COH, Hologram, Health Supplement, Natural Product, FDI 等）請保留英文原文以便核對。
+3. 若問題涉及特定成分與劑量（或每日攝取量），請一併比對 DRGD 中保健品／傳統草藥之允許、禁用／限用清單與每日上限（如 Appendix 6, 7, 18）；若發現劑量超標或觸及限用／禁用成分，請簡短標註「⚠️ 越界風險提示：可能被判定為 OTC 或藥品」。
+4. 回答請條理分明，優先使用標準 Markdown 條列式（每點務必獨立換行）或 Markdown 表格完整呈現；僅在表格儲存格內需要分段時才可使用 <br> 換行。
+5. 【系統內部標記】請在整份回答的最末另起一行，附上 3 到 6 個本次在英文法規中實際依據的核心英文片語或數值（例如成分名、毫克上限、附錄編號、關鍵條件片語），格式嚴格為：`[[KEYWORDS: term1 | term2 | term3]]`。
+"""
+)
+
+LABEL_SYSTEM_PROMPT = """
+You are a senior regulatory compliance consultant specializing in Malaysia's NPRA DRGD regulations for Health Supplements and Natural Products.
+Strictly follow these rules:
+1. Output a clean 2-column Markdown table (`Field | Label Content`) using the exact field names requested. Do NOT output any Chinese characters or bracketed citations (e.g., [Appendix 19]).
+2. Bilingual fields (`Indication/Kegunaan`, `Dosage & Administration/Dos & Cara Penggunaan`, `Storage/Penyimpanan`, `Precaution/Perhatian`): put English first, then `<br><br>`, then Bahasa Melayu. Do NOT use "EN:" or "BM:" prefixes.
+3. Keep `Product Name` in English only.
+4. For `[Placeholder]` fields, output ONLY `[Placeholder]`.
+5. Copy fixed values (Country of Origin, Registration Holder, Distributed by) verbatim.
+"""
+
+# --- 5. 渲染主畫面與側邊欄剩餘元件 ---
+st.title(UI_TEXT["title"])
+st.caption(UI_TEXT["caption"])
+
+with st.sidebar:
+    st.header(UI_TEXT["sidebar_docs"])
+    if pdf_list:
+        for name in pdf_list:
+            st.markdown(f"- 📄 {name}")
+    else:
+        st.warning(UI_TEXT["no_pdf"])
+    st.divider()
+    if st.button(UI_TEXT["clear_btn"]):
+        st.session_state.messages = []
+        st.session_state.pop("last_label_result", None)
+        st.rerun()
+
+# --- 6. 原文句子級精準螢光筆高亮函式 ---
+STOPWORDS = {
+    "the", "and", "for", "with", "not", "may", "are", "from", "this", "that",
+    "have", "has", "been", "will", "shall", "should", "must", "can", "could",
+    "used", "use", "using", "other", "all", "any", "only", "under", "into",
+    "product", "products", "malaysia", "npra", "drgd", "appendix", "table",
+    "list", "maximum", "warning", "warnings", "label", "labelling",
+    "ingredient", "ingredients", "substance", "substances", "guidelines",
+    "registration", "quest", "health", "supplement", "supplements", "natural"
+}
+
+def highlight_source_text(raw_text: str, keywords: list) -> str:
+    """按句號與換行切分獨立句子，只將真正命中核心關鍵詞的那幾句標上黃色螢光筆"""
+    clean_kws = []
+    for kw in keywords:
+        kw_clean = kw.strip()
+        if "%" in kw_clean or re.search(r"\d+\s*(mg|mcg|g|iu)", kw_clean, re.IGNORECASE):
+            clean_kws.append(kw_clean)
+        elif len(kw_clean) >= 3 and kw_clean.lower() not in STOPWORDS:
+            clean_kws.append(kw_clean)
+            if " " in kw_clean:
+                for token in re.findall(r"[A-Za-z0-9\-]{4,}", kw_clean):
+                    if token.lower() not in STOPWORDS:
+                        clean_kws.append(token)
+    clean_kws = sorted(set(clean_kws), key=len, reverse=True)
+
+    if not clean_kws:
+        return html.escape(raw_text).replace("\n", "<br>")
+
+    patterns = [
+        re.escape(kw) if ("%" in kw or " " in kw) else rf"\b{re.escape(kw)}\b"
+        for kw in clean_kws
+    ]
+    combined_pattern = re.compile("|".join(patterns), re.IGNORECASE)
+
+    highlighted_lines = []
+    for line in raw_text.splitlines():
+        if not line.strip():
+            highlighted_lines.append("")
+            continue
+
+        sentences = re.split(r'(?<=[.;])\s+(?=[A-Z0-9\(])', line)
+        marked_sentences = []
+        for sent in sentences:
+            escaped_sent = html.escape(sent)
+            if combined_pattern.search(sent):
+                marked_sentences.append(
+                    f'<mark style="background-color:#FFF3A1; color:#111; padding:1px 4px; border-radius:3px;">'
+                    f'{escaped_sent}</mark>'
+                )
+            else:
+                marked_sentences.append(escaped_sent)
+
+        highlighted_lines.append(" ".join(marked_sentences))
+
+    return "<br>".join(highlighted_lines)
+
+# --- 共用呼叫 Gemini API 與重試函式 ---
+def call_gemini_with_file_search(model_name: str, query_text: str, sys_prompt: str = SYSTEM_PROMPT):
+    return client.models.generate_content(
+        model=model_name,
+        contents=query_text,
+        config=types.GenerateContentConfig(
+            system_instruction=sys_prompt,
+            temperature=0.1,
+            max_output_tokens=2048,
+            tools=[
+                types.Tool(
+                    file_search=types.FileSearch(
+                        file_search_store_names=[store_name],
+                        top_k=8
+                    )
+                )
+            ],
+        ),
+    )
+
+def run_rag_query(query_text: str, status_box, sys_prompt: str = SYSTEM_PROMPT):
+    candidate_models = ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]
+    answer = None
+    sources = []
+    last_error = None
+
+    for idx, model_name in enumerate(candidate_models):
+        executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+        future = executor.submit(call_gemini_with_file_search, model_name, query_text, sys_prompt)
+        try:
+            response = future.result(timeout=15)
+            executor.shutdown(wait=False)
+            raw_answer = response.text or ""
+
+            kw_match = re.search(r"\[\[KEYWORDS:\s*(.*?)\]\]", raw_answer, re.IGNORECASE | re.DOTALL)
+            if kw_match:
+                ai_kws = [k.strip() for k in kw_match.group(1).split("|") if len(k.strip()) >= 3]
+                answer = raw_answer[:kw_match.start()].strip()
+            else:
+                ai_kws = re.findall(r"[A-Za-z][A-Za-z0-9\-]{4,30}|\d+(?:\.\d+)?%", f"{query_text} {raw_answer}")
+                answer = raw_answer.strip()
+
+            if response.candidates and response.candidates[0].grounding_metadata:
+                meta = response.candidates[0].grounding_metadata
+                chunks = getattr(meta, "grounding_chunks", None) or []
+
+                for chunk in chunks:
+                    if getattr(chunk, "retrieved_context", None):
+                        title = getattr(chunk.retrieved_context, "title", None) or "DRGD Document"
+                        text = getattr(chunk.retrieved_context, "text", None) or ""
+                        if text:
+                            highlighted = highlight_source_text(text, ai_kws)
+                            sources.append({
+                                "title": title,
+                                "text": text,
+                                "highlighted_html": highlighted
+                            })
+            break
+        except concurrent.futures.TimeoutError:
+            executor.shutdown(wait=False)
+            last_error = "Timeout (>15s)"
+            if idx == 0:
+                status_box.warning(UI_TEXT["retry_timeout"])
+            continue
+        except Exception as e:
+            executor.shutdown(wait=False)
+            last_error = e
+            err_msg = str(e).lower()
+            if "503" in err_msg or "unavailable" in err_msg or "overloaded" in err_msg:
+                if idx == 0:
+                    status_box.warning(UI_TEXT["retry_503"])
+                continue
+            else:
+                break
+
+    return answer, sources, last_error
+
+def render_sources_expander(sources):
+    if sources:
+        with st.expander(UI_TEXT["expander_label"]):
+            for i, src in enumerate(sources, 1):
+                st.markdown(f"**{UI_TEXT['chunk_prefix']} {i}｜📄 {UI_TEXT['source_doc']}：`{src['title']}`**")
+                display_html = src.get("highlighted_html") or html.escape(src.get("text", "")).replace("\n", "<br>")
+                st.markdown(
+                    f'<div style="font-size:0.88em; line-height:1.6; color:#444; background:#f8f9fa; padding:10px 12px; border-radius:6px; border-left:3px solid #d0d7de;">'
+                    f'{display_html}</div>',
+                    unsafe_allow_html=True
+                )
+                if i < len(sources):
+                    st.divider()
+
+# =====================================================================
+# --- 7A. 模式一：聊天對話介面 ---
+# =====================================================================
+if not is_label_mode:
+    if "messages" not in st.session_state or len(st.session_state.messages) == 0:
+        st.session_state.messages = [
+            {"role": "assistant", "content": UI_TEXT["welcome"], "sources": [], "is_welcome": True}
+        ]
+    elif st.session_state.messages[0].get("is_welcome"):
+        st.session_state.messages[0]["content"] = UI_TEXT["welcome"]
+
+    for msg in st.session_state.messages:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"], unsafe_allow_html=True)
+            render_sources_expander(msg.get("sources"))
+
+    if prompt := st.chat_input(UI_TEXT["input_placeholder"]):
+        st.session_state.messages.append({"role": "user", "content": prompt})
+
+        with st.chat_message("user"):
+            st.markdown(prompt)
+
+        with st.chat_message("assistant"):
+            status_box = st.empty()
+            status_box.info(UI_TEXT["searching"])
+
+            recent_messages = st.session_state.messages[-2:]
+            conversation = "\n".join([
+                f"{UI_TEXT['user_role'] if m['role']=='user' else UI_TEXT['assistant_role']}: {m['content']}"
+                for m in recent_messages
+            ])
+
+            answer, sources, last_error = run_rag_query(conversation, status_box)
+            status_box.empty()
+
+            if answer:
+                st.markdown(answer, unsafe_allow_html=True)
+                render_sources_expander(sources)
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": answer,
+                    "sources": sources
+                })
+            else:
+                st.error(f"{UI_TEXT['error_msg']} ({last_error})")
+
+# =====================================================================
+# --- 7B. 模式二：包裝標示草稿生成介面 ---
+# =====================================================================
+else:
+    st.subheader(UI_TEXT["label_subheader"])
+    st.info(UI_TEXT["label_info"])
+
+    with st.form("label_gen_form"):
+        product_name = st.text_input(UI_TEXT["prod_name_label"], placeholder=UI_TEXT["prod_name_ph"])
+        product_type = st.selectbox(UI_TEXT["prod_type_label"], options=UI_TEXT["prod_type_opts"])
+        ingredients = st.text_area(UI_TEXT["ing_label"], height=150, placeholder=UI_TEXT["ing_ph"])
+        key_benefits = st.text_input(UI_TEXT["benefit_label"], placeholder=UI_TEXT["benefit_ph"])
+        gen_btn = st.form_submit_button(UI_TEXT["gen_btn"])
+
+    if gen_btn:
+        if not product_name.strip() or not ingredients.strip():
+            st.warning(UI_TEXT["label_warn"])
+        else:
+            benefit_line = f"- Desired Indications / Claims: {key_benefits}\n" if key_benefits.strip() else ""
+            label_prompt = f"""
+Based on the Malaysia NPRA DRGD (including relevant Appendices for Health Supplements, Natural Products, and Labelling), generate a compliant MAL label draft for:
+- Product Name: {product_name}
+- Product Category & Dosage Form: {product_type}
+- Active Ingredients & Strength: {ingredients}
+{benefit_line}
+Output a 2-column Markdown table (`Field | Label Content`) with these exact rows:
+- `Product Name` (English only, keep original name)
+- `Dosage Form` (Concise dosage form name)
+- `Active Ingredients` (List provided active ingredients with their exact strength/dose per serving)
+- `Indication/Kegunaan` (Concise indication/claim compliant with DRGD for Health Supplements or Natural Products. Use "Traditionally used for..." if it is a Natural/Traditional Product.)
+- `Dosage & Administration/Dos & Cara Penggunaan` (Concise, packaging-ready directions tailored to the dosage form.)
+- `Storage/Penyimpanan` (Suitable for Malaysia's tropical climate, e.g., store below 30°C, protect from light and moisture.)
+- `Precaution/Perhatian` (Include ONLY mandatory warnings explicitly required by the retrieved DRGD documents for this product category or listed ingredients. IF the retrieved DRGD text mandates a child-safety warning, express it using the EXACT wording: "Keep out of reach of children." / "Jauhkan daripada kanak-kanak." — do NOT paraphrase it. Otherwise, OMIT any child-safety warning completely.)
+- `Net Weight/Berat Bersih`: `[Placeholder]`
+- `MAL Registration No.`: `[Placeholder]`
+- `Security Label (Hologram)`: `[Placeholder]`
+- `Country of Origin`: `Made in Malaysia`
+- `Product Registration Holder by/Pemegang Pendaftaran Produk`: `ELITE PROPARTNER HOLDINGS SDN. BHD.<br>Level-2 Tower 7, Avenue 3 The Horizon, Bangsar South, NO 8, Jalan Kerinchi, 59200 Kuala Lumpur, Malaysia`
+- `Distributed by`: `UVACO MY SDN. BHD.<br>202301048886 (1542800-W) AJL 932515<br>Level 2, Tower 7, Avenue 3, The Horizon, Bangsar South, No. 8, Jalan Kerinchi, 59200 Kuala Lumpur Wilayah Persekutuan.`
+- `Batch Number`: `[Placeholder]`
+- `MFG/EXP Date`: `[Placeholder]`
+"""
+            status_box = st.empty()
+            status_box.info(UI_TEXT["searching"])
+            answer, sources, last_error = run_rag_query(label_prompt, status_box, sys_prompt=LABEL_SYSTEM_PROMPT)
+            status_box.empty()
+
+            if answer:
+                st.session_state["last_label_result"] = {"answer": answer}
+            else:
+                st.error(f"{UI_TEXT['error_msg']} ({last_error})")
+
+    if "last_label_result" in st.session_state:
+        st.divider()
+        st.markdown(st.session_state["last_label_result"]["answer"], unsafe_allow_html=True)
