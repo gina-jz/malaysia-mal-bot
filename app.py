@@ -95,9 +95,9 @@ UI_TEXT = {
     "no_pdf": "No PDF files found in the mal_docs folder." if is_en else "mal_docs 資料夾內沒有找到 PDF 檔案",
     "clear_btn": "Clear Chat History" if is_en else "清除對話紀錄",
     "welcome": (
-        "Hello! Ask me anything about Malaysia NPRA MAL registration (Health Supplements & Natural Products) or labelling rules."
+        "Hello! Ask me anything about Malaysia NPRA MAL registration (Health Supplements & Natural Products)."
         if is_en else
-        "你好！請直接輸入關於馬來西亞 NPRA MAL 註冊（保健品／傳統草藥）或標籤規定的問題。"
+        "你好！請直接輸入關於馬來西亞 NPRA MAL 註冊（保健品／傳統草藥）的問題。"
     ),
     "expander_label": (
         "📚 View Regulatory Sources & Excerpts (Yellow = Key References)"
@@ -114,14 +114,14 @@ UI_TEXT = {
     "user_role": "User" if is_en else "使用者",
     "assistant_role": "Consultant" if is_en else "顧問",
     # 包裝標示生成模式專用文字
-    "label_subheader": "🏷️ MAL Label Draft Generator (HS / Natural Products)" if is_en else "🏷️ MAL 包裝標示草稿生成（保健品／傳統草藥）",
+    "label_subheader": "🏷️ MAL Label Draft Generator (HS / NP)" if is_en else "🏷️ MAL 包裝標示草稿生成（保健品／傳統草藥）",
     "label_info": (
-        "Enter the product name, category/dosage form, and active ingredients with strength per dose to generate a compliant bilingual (English / Bahasa Melayu) DRGD label draft."
+        "Enter the product name, category/dosage form, and active ingredients with strength per dose to generate a compliant DRGD label draft."
         if is_en else
-        "輸入產品名稱、類別／劑型與有效成分（含單次／每日劑量），系統將依 DRGD 法規自動生成英文＋馬來文雙語包裝標示草稿。"
+        "輸入產品名稱、類別／劑型與有效成分（含單次／每日劑量），系統將依 DRGD 法規生成包裝標示草稿。"
     ),
     "prod_name_label": "Product Name" if is_en else "產品名稱",
-    "prod_name_ph": "e.g., UVACO Turmeric Plus Capsule" if is_en else "例如：UVACO Turmeric Plus Capsule",
+    "prod_name_ph": "e.g., UVACO Turmeric Plus Capsule" if is_en else "例如：UVACO Stomart Capsule",
     "prod_type_label": "Product Category & Dosage Form" if is_en else "產品類別／劑型",
     "prod_type_opts": (
         [
