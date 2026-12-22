@@ -119,3 +119,4 @@ UI_TEXT = {
         "Enter the product name, category/dosage form, and active ingredients with strength per dose to generate a compliant bilingual (English / Bahasa Melayu) DRGD label draft."
         if is_en else
         "輸入產品名稱、類別／劑型與有效成分（含單次／每日劑量），系統將依 DRGD 法規自動生成英文＋馬來文雙語包裝標示草稿。"
+),
