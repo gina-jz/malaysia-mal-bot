@@ -176,7 +176,7 @@ Please strictly adhere to the following rules:
 LABEL_SYSTEM_PROMPT = """
 You are a senior regulatory compliance consultant specializing in Malaysia's NPRA DRGD regulations for Health Supplements and Natural Products.
 Strictly follow these rules:
-1. Do NOT use `<br>` tags anywhere in your output. Use clean Markdown formatting (headings and bullet points with normal line breaks) so every line renders properly.
+1. Output TWO clean 2-column Markdown tables (`Field | Content`): first English Version, then Bahasa Melayu Version. Inside table cells, use `<br>` whenever a line break is needed (e.g., for addresses, multiple ingredients, or multiple warnings).
 2. Output the label draft in TWO separate, clearly labeled sections in order:
    - First: **English Version** (all fields completely in English)
    - Second: **Bahasa Melayu Version** (all fields completely in Bahasa Melayu)
@@ -475,5 +475,5 @@ Format the output as TWO clean sections using normal line breaks (NO `<br>` tags
                 st.error(f"{UI_TEXT['error_msg']} ({last_error})")
 
     if "last_label_result" in st.session_state:
-        st.divider()
-        st.markdown(st.session_state["last_label_result"]["answer"], unsafe_allow_html=True)
+    st.divider()
+    st.markdown(st.session_state["last_label_result"]["answer"], unsafe_allow_html=True)
