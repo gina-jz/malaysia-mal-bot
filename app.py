@@ -430,8 +430,8 @@ else:
             pq = pack_qty.strip()
 
             if "capsule" in pt_lower or "膠囊" in pt_lower:
-                form_word = "capsule"
-                net_weight_val = f"{pq} capsules" if pq else "[Placeholder]"
+                form_word = "vegetable capsule"
+                net_weight_val = f"{pq} vegetable capsules" if pq else "[Placeholder]"
             elif "powder" in pt_lower or "sachet" in pt_lower or "粉劑" in pt_lower or "隨身包" in pt_lower:
                 form_word = "sachet"
                 if uw and pq:
