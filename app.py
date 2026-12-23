@@ -403,7 +403,6 @@ else:
         product_name = st.text_input(UI_TEXT["prod_name_label"], placeholder=UI_TEXT["prod_name_ph"])
         product_type = st.selectbox(UI_TEXT["prod_type_label"], options=UI_TEXT["prod_type_opts"])
         ingredients = st.text_area(UI_TEXT["ing_label"], height=150, placeholder=UI_TEXT["ing_ph"])
-        key_benefits = st.text_input(UI_TEXT["benefit_label"], placeholder=UI_TEXT["benefit_ph"])
         gen_btn = st.form_submit_button(UI_TEXT["gen_btn"])
 
     if gen_btn:
@@ -416,7 +415,6 @@ Based on the Malaysia NPRA DRGD (including relevant Appendices for Health Supple
 - Product Name: {product_name}
 - Product Category & Dosage Form: {product_type}
 - Active Ingredients & Strength: {ingredients}
-{benefit_line}
 Output a 2-column Markdown table (`Field | Label Content`) with these exact rows:
 - `Product Name` (English only, keep original name)
 - `Dosage Form` (Concise dosage form name)
