@@ -475,5 +475,5 @@ Format the output as TWO clean sections using normal line breaks (NO `<br>` tags
                 st.error(f"{UI_TEXT['error_msg']} ({last_error})")
 
     if "last_label_result" in st.session_state:
-    st.divider()
-    st.markdown(st.session_state["last_label_result"]["answer"], unsafe_allow_html=True)
+            st.divider()
+            st.markdown(st.session_state["last_label_result"]["answer"], unsafe_allow_html=True)
