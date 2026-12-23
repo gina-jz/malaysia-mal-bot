@@ -439,8 +439,8 @@ Inside table cells, use `<br>` for line breaks (and `<br><br>` between the Engli
 | Security Label (Hologram) | [Placeholder] |
 | Country of Origin | Made in Malaysia |
 | Product Registration Holder by/Pemegang Pendaftaran Produk | ELITE PROPARTNER HOLDINGS SDN. BHD.<br>Level-2 Tower 7, Avenue 3 The Horizon, Bangsar South, NO 8, Jalan Kerinchi, 59200 Kuala Lumpur, Malaysia |
-| Distributed by | UVACO MY SDN. BHD.<br>202301048886 (1542800-W) AJL 932515<br>Level 2, Tower 7, Avenue 3, The Horizon, Bangsar South, No. 8, Jalan Kerinchi, 59200 Kuala Lumpur Wilayah Persekutuan. |
-| Manufactured by | [Placeholder] |
+| Distributed by/Diedarkan oleh | UVACO MY SDN. BHD.<br>202301048886 (1542800-W) AJL 932515<br>Level 2, Tower 7, Avenue 3, The Horizon, Bangsar South, No. 8, Jalan Kerinchi, 59200 Kuala Lumpur Wilayah Persekutuan. |
+| Manufactured by/Dikilangkan oleh | [Placeholder] |
 | MFG Date | [Placeholder] |
 | EXP Date | [Placeholder] |
 | Batch Number | [Placeholder] |
