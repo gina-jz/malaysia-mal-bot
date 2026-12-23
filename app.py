@@ -146,6 +146,8 @@ UI_TEXT = {
     "ing_ph": "e.g., Vitamin C 500mg, Zinc 15mg, Curcuma longa extract 200mg (Take 1 capsule daily)" if is_en else "例如：Vitamin C 500mg, Zinc 15mg, Curcuma longa extract 200mg（每日 1 顆）",
     "dosage_label": "Dosage" if is_en else "劑量／建議用法",
     "dosage_ph": "e.g., Take 1 capsule once daily after meal" if is_en else "例如：每日 1 次，每次 1 顆，飯後食用",
+    "unit_weight_label": "Unit Weight" if is_en else "每單位重量",
+    "unit_weight_ph": "e.g., 500mg or 5g or 30ml" if is_en else "例如：500mg 或 5g 或 30ml",
     "gen_btn": "Generate Compliant MAL Label Draft" if is_en else "生成合規 MAL 包裝標示草稿",
     "label_warn": "Please enter both Product Name and Active Ingredients." if is_en else "請填寫產品名稱與有效成分後再送出。",
 }
@@ -178,10 +180,10 @@ You are a senior regulatory compliance consultant specializing in Malaysia's NPR
 Strictly follow these rules:
 1. ALWAYS output ONE single clean 2-column Markdown table (`Field | Label Content`). Do NOT split English and Bahasa Melayu into two separate tables. Do NOT use bullet points (`- `) anywhere.
 2. For bilingual fields (`Indication/Kegunaan`, `Dosage/Dos`, `Storage/Penyimpanan`, `Precaution/Perhatian`), put the complete English text first, then `<br><br>`, then the complete Bahasa Melayu translation inside the SAME table cell. Do NOT use "EN:" or "BM:" prefixes.
-3. For `Active Ingredients`: list ONLY the provided active ingredients and their exact strengths line by line using `<br>`. Do NOT calculate, sum up, or add a total capsule/tablet/serving weight.
+3. For `Active Ingredients`: if a serving header (e.g., `Each 500mg capsule contains:`) is provided, start the first line with that exact header followed by `<br>`, then list ONLY the provided active ingredients and their exact strengths line by line using `<br>`. Do NOT calculate, sum up, or add a total weight.
 4. For `Dosage/Dos`: state ONLY the dosage and intake instructions (quantity, frequency, timing). Do NOT put "consult a doctor/pharmacist" or any medical advice here.
 5. For `Precaution/Perhatian`: put all mandatory regulatory warnings here, including "consult a doctor/pharmacist" ONLY if explicitly required by DRGD for the product category or listed ingredients. Always include the exact child-safety warning: "Keep out of reach of children." and "Jauhkan daripada kanak-kanak.".
-6. Keep `Product Name` in English only. Do NOT output any Chinese characters or bracketed citations (e.g., [Appendix 19]).
+6. Keep `Product Name` and `Dosage Form` in English only (no Bahasa Melayu translation). Do NOT output any Chinese characters or bracketed citations (e.g., [Appendix 19]).
 7. For `[Placeholder]` fields, output ONLY `[Placeholder]`. Copy fixed values (Country of Origin, Registration Holder, Distributed by) verbatim, using `<br>` for line breaks inside the cell.
 """
 
@@ -406,6 +408,7 @@ else:
     with st.form("label_gen_form"):
         product_name = st.text_input(UI_TEXT["prod_name_label"], placeholder=UI_TEXT["prod_name_ph"])
         product_type = st.selectbox(UI_TEXT["prod_type_label"], options=UI_TEXT["prod_type_opts"])
+        unit_weight = st.text_input(UI_TEXT["unit_weight_label"], placeholder=UI_TEXT["unit_weight_ph"])
         ingredients = st.text_area(UI_TEXT["ing_label"], height=150, placeholder=UI_TEXT["ing_ph"])
         dosage = st.text_input(UI_TEXT["dosage_label"], placeholder=UI_TEXT["dosage_ph"])
         gen_btn = st.form_submit_button(UI_TEXT["gen_btn"])
@@ -415,10 +418,25 @@ else:
             st.warning(UI_TEXT["label_warn"])
         else:
             dosage_input = dosage.strip() if dosage.strip() else "Not specified (suggest standard packaging dosage only)"
+
+            # 自動從產品類型判斷對應的英文劑型單字
+            pt_lower = product_type.lower()
+            if "capsule" in pt_lower or "膠囊" in pt_lower:
+                form_word = "capsule"
+            elif "powder" in pt_lower or "sachet" in pt_lower or "粉劑" in pt_lower or "隨身包" in pt_lower:
+                form_word = "sachet"
+            elif "liquid" in pt_lower or "tonic" in pt_lower or "液劑" in pt_lower or "飲品" in pt_lower:
+                form_word = "liquid"
+            else:
+                form_word = "unit"
+
+            serving_header = f"Each {unit_weight.strip()} {form_word} contains:" if unit_weight.strip() else "Not specified"
+
             label_prompt = f"""
 Based on the Malaysia NPRA DRGD (including relevant Appendices for Health Supplements, Natural Products, and Labelling), generate a compliant MAL label draft for:
 - Product Name: {product_name}
 - Product Category & Dosage Form: {product_type}
+- Serving Header: {serving_header}
 - Active Ingredients & Strength: {ingredients}
 - Dosage / Administration: {dosage_input}
 
@@ -428,8 +446,8 @@ Inside table cells, use `<br>` for line breaks (and `<br><br>` between the Engli
 | Field | Label Content |
 |---|---|
 | Product Name | (English only, keep original name) |
-| Dosage Form | (Concise dosage form name) |
-| Active Ingredients | (List ONLY the provided active ingredients with their exact strength/dose, one per line using `<br>`. Do NOT sum up or calculate total capsule/serving weight.) |
+| Dosage Form | (English only, concise dosage form name — NO Bahasa Melayu translation) |
+| Active Ingredients | (If Serving Header is not "Not specified", start with "{serving_header}<br>". Then list ONLY the provided active ingredients with their exact strength/dose, one per line using `<br>`. Do NOT sum up or calculate total weight.) |
 | Indication/Kegunaan | (English indication/claim compliant with DRGD. Use "Traditionally used for..." if Natural/Traditional Product. Then `<br><br>`, then Bahasa Melayu translation.) |
 | Dosage/Dos | (STRICTLY dosage/intake instructions ONLY based on "{dosage_input}". Do NOT include "consult a doctor/pharmacist". English first, then `<br><br>`, then Bahasa Melayu translation.) |
 | Storage/Penyimpanan | (English first, e.g., store below 30°C, protect from light and moisture. Then `<br><br>`, then Bahasa Melayu translation.) |
@@ -439,8 +457,8 @@ Inside table cells, use `<br>` for line breaks (and `<br><br>` between the Engli
 | Security Label (Hologram) | [Placeholder] |
 | Country of Origin | Made in Malaysia |
 | Product Registration Holder by/Pemegang Pendaftaran Produk | ELITE PROPARTNER HOLDINGS SDN. BHD.<br>Level-2 Tower 7, Avenue 3 The Horizon, Bangsar South, NO 8, Jalan Kerinchi, 59200 Kuala Lumpur, Malaysia |
-| Distributed by/Diedarkan oleh | UVACO MY SDN. BHD.<br>202301048886 (1542800-W) AJL 932515<br>Level 2, Tower 7, Avenue 3, The Horizon, Bangsar South, No. 8, Jalan Kerinchi, 59200 Kuala Lumpur Wilayah Persekutuan. |
-| Manufactured by/Dikilangkan oleh | [Placeholder] |
+| Distributed by | UVACO MY SDN. BHD.<br>202301048886 (1542800-W) AJL 932515<br>Level 2, Tower 7, Avenue 3, The Horizon, Bangsar South, No. 8, Jalan Kerinchi, 59200 Kuala Lumpur Wilayah Persekutuan. |
+| Manufactured by | [Placeholder] |
 | MFG Date | [Placeholder] |
 | EXP Date | [Placeholder] |
 | Batch Number | [Placeholder] |
@@ -456,5 +474,5 @@ Inside table cells, use `<br>` for line breaks (and `<br><br>` between the Engli
                 st.error(f"{UI_TEXT['error_msg']} ({last_error})")
 
     if "last_label_result" in st.session_state:
-            st.divider()
-            st.markdown(st.session_state["last_label_result"]["answer"], unsafe_allow_html=True)
+        st.divider()
+        st.markdown(st.session_state["last_label_result"]["answer"], unsafe_allow_html=True)
