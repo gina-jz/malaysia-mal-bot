@@ -149,7 +149,7 @@ UI_TEXT = {
     "unit_weight_label": "Unit Weight" if is_en else "每單位重量",
     "unit_weight_ph": "e.g., 500mg or 5g or 30ml" if is_en else "例如：500mg 或 5g 或 30ml",
     "pack_qty_label": "Pack Size / Quantity" if is_en else "包裝數量",
-    "pack_qty_ph": "e.g., 120 or 30",
+    "pack_qty_ph": "e.g., 30 or 90",
     "gen_btn": "Generate Compliant MAL Label Draft" if is_en else "生成合規 MAL 包裝標示草稿",
 }
 
@@ -183,7 +183,7 @@ Strictly follow these rules:
 2. For bilingual fields (`Indication/Kegunaan`, `Dosage/Dos`, `Storage/Penyimpanan`, `Precaution/Perhatian`), put the complete English text first, then `<br><br>`, then the complete Bahasa Melayu translation inside the SAME table cell. Do NOT use "EN:" or "BM:" prefixes.
 3. For `Active Ingredients`: if a serving header (e.g., `Each 500mg capsule contains:`) is provided, start the first line with that exact header followed by `<br>`, then list ONLY the provided active ingredients and their exact strengths line by line using `<br>`. Do NOT calculate, sum up, or add a total weight.
 4. For `Dosage/Dos`: state ONLY the dosage and intake instructions (quantity, frequency, timing). Do NOT put "consult a doctor/pharmacist" or any medical advice here.
-5. For `Precaution/Perhatian`: put all mandatory regulatory warnings here, including "consult a doctor/pharmacist" ONLY if explicitly required by DRGD for the product category or listed ingredients. Always include the exact child-safety warning: "Keep out of reach of children." and "Jauhkan daripada kanak-kanak.".
+5. For `Precaution/Perhatian`: put all mandatory regulatory warnings here. Whenever a doctor/pharmacist consultation warning is required, ALWAYS use the exact wording: "Please consult your pharmacist / doctor before taking this product." (EN) and "Sila rujuk kepada ahli farmasi / doktor sebelum mengambil produk ini." (BM). Whenever a pregnancy/breastfeeding warning is required, ALWAYS use the exact wording: "Contraindicated in pregnant women. Insufficient reliable data in breastfeeding women." (EN) and "Kontraindikasi bagi wanita hamil. Data yang tidak mencukupi bagi wanita menyusu." (BM). Always include the exact child-safety warning: "Keep out of reach of children." (EN) and "Jauhkan daripada kanak-kanak." (BM).
 6. Keep `Product Name` and `Dosage Form` in English only (no Bahasa Melayu translation). Do NOT output any Chinese characters or bracketed citations (e.g., [Appendix 19]).
 7. For `[Placeholder]` fields, output ONLY `[Placeholder]`. Copy fixed values (Registration Holder, Distributed by) verbatim, using `<br>` for line breaks inside the cell.
 """
@@ -459,16 +459,16 @@ else:
             if is_traditional:
                 mandatory_precaution = (
                     'MUST include ALL of the following exact statements:<br>'
-                    'English: "This is a traditional medicine." / "Please consult your pharmacist/doctor if symptoms persist/worsen." / '
-                    '"Pregnancy and breastfeeding: Insufficient reliable data." / "Keep out of reach of children."<br>'
-                    'Bahasa Melayu: "Ini adalah ubat tradisional." / "Sila merujuk kepada ahli farmasi/doktor jika simptom berlarutan/bertambah teruk." / '
-                    '"Kehamilan dan penyusuan: Tiada data yang mencukupi." / "Jauhkan daripada kanak-kanak."'
+                    'English: "This is a traditional medicine." / "Please consult your pharmacist / doctor before taking this product." / '
+                    '"Contraindicated in pregnant women. Insufficient reliable data in breastfeeding women." / "Keep out of reach of children."<br>'
+                    'Bahasa Melayu: "Ini adalah ubat tradisional." / "Sila rujuk kepada ahli farmasi / doktor sebelum mengambil produk ini." / '
+                    '"Kontraindikasi bagi wanita hamil. Data yang tidak mencukupi bagi wanita menyusu." / "Jauhkan daripada kanak-kanak."'
                 )
             else:
                 mandatory_precaution = (
                     'MUST include ALL of the following exact statements (do NOT put storage instructions here):<br>'
-                    'English: "Keep out of reach of children." / "If symptoms persist, please consult a doctor/pharmacist."<br>'
-                    'Bahasa Melayu: "Jauhkan daripada kanak-kanak." / "Jika simptom berlarutan, sila rujuk kepada doktor/ahli farmasi."'
+                    'English: "Keep out of reach of children." / "Please consult your pharmacist / doctor before taking this product."<br>'
+                    'Bahasa Melayu: "Jauhkan daripada kanak-kanak." / "Sila rujuk kepada ahli farmasi / doktor sebelum mengambil produk ini."'
                 )
 
             label_prompt = f"""
