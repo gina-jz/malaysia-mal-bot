@@ -476,4 +476,5 @@ Format the output as TWO clean sections using normal line breaks (NO `<br>` tags
 
     if "last_label_result" in st.session_state:
         st.divider()
-        st.markdown(st.session_state["last_label_result"]["answer"])
+        clean_answer = re.sub(r"<br\s*/?>", "\n", st.session_state["last_label_result"]["answer"], flags=re.IGNORECASE)
+        st.markdown(clean_answer, unsafe_allow_html=True)
