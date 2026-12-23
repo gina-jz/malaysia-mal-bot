@@ -121,7 +121,7 @@ UI_TEXT = {
         "輸入產品名稱、類別／劑型與有效成分（含單次／每日劑量），系統將依 DRGD 法規生成包裝標示草稿。"
     ),
     "prod_name_label": "Product Name" if is_en else "產品名稱",
-    "prod_name_ph": "e.g., UVACO Turmeric Plus Capsule" if is_en else "例如：UVACO Stomart Capsule",
+    "prod_name_ph": "e.g., UVACO Turmeric Capsule" if is_en else "例如：UVACO Turmeric Capsule",
     "prod_type_label": "Product Category & Dosage Form" if is_en else "產品類別／劑型",
     "prod_type_opts": (
         [
@@ -144,8 +144,6 @@ UI_TEXT = {
     ),
     "ing_label": "Active Ingredients & Strength (include daily dose if available)" if is_en else "有效成分與含量／劑量（建議填寫每顆或每日劑量）",
     "ing_ph": "e.g., Vitamin C 500mg, Zinc 15mg, Curcuma longa extract 200mg (Take 1 capsule daily)" if is_en else "例如：Vitamin C 500mg, Zinc 15mg, Curcuma longa extract 200mg（每日 1 顆）",
-    "benefit_label": "Intended Indications / Claims (Optional)" if is_en else "期望宣稱／適應症（選填）",
-    "benefit_ph": "e.g., maintenance of good health, traditionally used for general wellness" if is_en else "例如：維持健康、傳統上用於保健",
     "gen_btn": "Generate Compliant MAL Label Draft" if is_en else "生成合規 MAL 包裝標示草稿",
     "label_warn": "Please enter both Product Name and Active Ingredients." if is_en else "請填寫產品名稱與有效成分後再送出。",
 }
@@ -424,17 +422,19 @@ Output a 2-column Markdown table (`Field | Label Content`) with these exact rows
 - `Dosage Form` (Concise dosage form name)
 - `Active Ingredients` (List provided active ingredients with their exact strength/dose per serving)
 - `Indication/Kegunaan` (Concise indication/claim compliant with DRGD for Health Supplements or Natural Products. Use "Traditionally used for..." if it is a Natural/Traditional Product.)
-- `Dosage & Administration/Dos & Cara Penggunaan` (Concise, packaging-ready directions tailored to the dosage form.)
-- `Storage/Penyimpanan` (Suitable for Malaysia's tropical climate, e.g., store below 30°C, protect from light and moisture.)
-- `Precaution/Perhatian` (Include ONLY mandatory warnings explicitly required by the retrieved DRGD documents for this product category or listed ingredients. IF the retrieved DRGD text mandates a child-safety warning, express it using the EXACT wording: "Keep out of reach of children." / "Jauhkan daripada kanak-kanak." — do NOT paraphrase it. Otherwise, OMIT any child-safety warning completely.)
+- `Dosage/Dos` (Concise, packaging-ready directions tailored to the dosage form.)
+- `Storage/Penyimpanan` (e.g., store below 30°C, protect from light and moisture.)
+- `Precaution/Perhatian` (Include ONLY mandatory warnings explicitly required by the retrieved DRGD documents for this product category or listed ingredients. Mandate a child-safety warning, express it using the EXACT wording: "Keep out of reach of children." / "Jauhkan daripada kanak-kanak."
 - `Net Weight/Berat Bersih`: `[Placeholder]`
 - `MAL Registration No.`: `[Placeholder]`
 - `Security Label (Hologram)`: `[Placeholder]`
 - `Country of Origin`: `Made in Malaysia`
 - `Product Registration Holder by/Pemegang Pendaftaran Produk`: `ELITE PROPARTNER HOLDINGS SDN. BHD.<br>Level-2 Tower 7, Avenue 3 The Horizon, Bangsar South, NO 8, Jalan Kerinchi, 59200 Kuala Lumpur, Malaysia`
 - `Distributed by`: `UVACO MY SDN. BHD.<br>202301048886 (1542800-W) AJL 932515<br>Level 2, Tower 7, Avenue 3, The Horizon, Bangsar South, No. 8, Jalan Kerinchi, 59200 Kuala Lumpur Wilayah Persekutuan.`
+- `Manufactured by`: `[Placeholder]`
+- `MFG Date`: `[Placeholder]`
+- `EXP Date`: `[Placeholder]`
 - `Batch Number`: `[Placeholder]`
-- `MFG/EXP Date`: `[Placeholder]`
 """
             status_box = st.empty()
             status_box.info(UI_TEXT["searching"])
