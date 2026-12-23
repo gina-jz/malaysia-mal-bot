@@ -116,9 +116,9 @@ UI_TEXT = {
     # 包裝標示生成模式專用文字
     "label_subheader": "🏷️ MAL Label Draft Generator (HS / NP)" if is_en else "🏷️ MAL 包裝標示草稿生成（保健品／傳統草藥）",
     "label_info": (
-        "Enter the product name, category/dosage form, and active ingredients with strength per dose to generate a compliant DRGD label draft."
+        "Enter the product information to generate a compliant DRGD label draft."
         if is_en else
-        "輸入產品名稱、類別／劑型與有效成分（含單次／每日劑量），系統將依 DRGD 法規生成包裝標示草稿。"
+        "輸入產品訊息，系統將依 DRGD 法規生成包裝標示草稿。"
     ),
     "prod_name_label": "Product Name" if is_en else "產品名稱",
     "prod_name_ph": "e.g., UVACO Turmeric Capsule" if is_en else "例如：UVACO Turmeric Capsule",
@@ -142,8 +142,8 @@ UI_TEXT = {
             "傳統草藥 (Natural Product) - 液劑／飲品"
         ]
     ),
-    "ing_label": "Active Ingredients & Strength (include daily dose if available)" if is_en else "有效成分與含量／劑量（建議填寫每顆或每日劑量）",
-    "ing_ph": "e.g., Vitamin C 500mg, Zinc 15mg, Curcuma longa extract 200mg (Take 1 capsule daily)" if is_en else "例如：Vitamin C 500mg, Zinc 15mg, Curcuma longa extract 200mg（每日 1 顆）",
+    "ing_label": "Active Ingredients & Strength" if is_en else "有效成分與含量／劑量",
+    "ing_ph": "e.g., Vitamin C 500mg, Zinc 15mg, Curcuma longa extract 200mg" if is_en else "例如：Vitamin C 500mg, Zinc 15mg, Curcuma longa extract 200mg",
     "dosage_label": "Dosage" if is_en else "劑量／建議用法",
     "dosage_ph": "e.g., Take 1 capsule once daily after meal" if is_en else "例如：每日 1 次，每次 1 顆，飯後食用",
     "unit_weight_label": "Unit Weight" if is_en else "每單位重量",
