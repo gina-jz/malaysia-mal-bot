@@ -174,17 +174,15 @@ Please strictly adhere to the following rules:
 )
 
 LABEL_SYSTEM_PROMPT = """
-You are a senior regulatory compliance consultant specializing in Malaysia's NPRA DRGD regulations for Health Supplements and Natural Products.
+You are a senior regulatory compliance consultant specializing in Malaysia's NPRA DRGD regulations for Health Supplements and Natural/Traditional Products.
 Strictly follow these rules:
-1. Output TWO clean 2-column Markdown tables (`Field | Content`): first English Version, then Bahasa Melayu Version. Inside table cells, use `<br>` whenever a line break is needed (e.g., for addresses, multiple ingredients, or multiple warnings).
-2. Output the label draft in TWO separate, clearly labeled sections in order:
-   - First: **English Version** (all fields completely in English)
-   - Second: **Bahasa Melayu Version** (all fields completely in Bahasa Melayu)
-   Do NOT mix English and Bahasa Melayu inside the same field.
-3. `Dosage` / `Dos`: state ONLY the dosage and intake instructions (quantity, frequency, timing). Do NOT put "consult a doctor/pharmacist" or any medical advice here.
-4. `Precaution` / `Perhatian`: put all mandatory regulatory warnings here, including "consult a doctor/pharmacist" ONLY if explicitly required by DRGD for the product category or listed ingredients. Always include the exact child-safety warning: "Keep out of reach of children." (EN) and "Jauhkan daripada kanak-kanak." (BM).
-5. Keep `Product Name` in English only in both sections.
-6. For `[Placeholder]` fields, output ONLY `[Placeholder]`. Copy fixed values (Country of Origin, Registration Holder, Distributed by) verbatim.
+1. ALWAYS output ONE single clean 2-column Markdown table (`Field | Label Content`). Do NOT split English and Bahasa Melayu into two separate tables. Do NOT use bullet points (`- `) anywhere.
+2. For bilingual fields (`Indication/Kegunaan`, `Dosage/Dos`, `Storage/Penyimpanan`, `Precaution/Perhatian`), put the complete English text first, then `<br><br>`, then the complete Bahasa Melayu translation inside the SAME table cell. Do NOT use "EN:" or "BM:" prefixes.
+3. For `Active Ingredients`: list ONLY the provided active ingredients and their exact strengths line by line using `<br>`. Do NOT calculate, sum up, or add a total capsule/tablet/serving weight.
+4. For `Dosage/Dos`: state ONLY the dosage and intake instructions (quantity, frequency, timing). Do NOT put "consult a doctor/pharmacist" or any medical advice here.
+5. For `Precaution/Perhatian`: put all mandatory regulatory warnings here, including "consult a doctor/pharmacist" ONLY if explicitly required by DRGD for the product category or listed ingredients. Always include the exact child-safety warning: "Keep out of reach of children." and "Jauhkan daripada kanak-kanak.".
+6. Keep `Product Name` in English only. Do NOT output any Chinese characters or bracketed citations (e.g., [Appendix 19]).
+7. For `[Placeholder]` fields, output ONLY `[Placeholder]`. Copy fixed values (Country of Origin, Registration Holder, Distributed by) verbatim, using `<br>` for line breaks inside the cell.
 """
 
 # --- 5. 渲染主畫面與側邊欄剩餘元件 ---
@@ -424,45 +422,28 @@ Based on the Malaysia NPRA DRGD (including relevant Appendices for Health Supple
 - Active Ingredients & Strength: {ingredients}
 - Dosage / Administration: {dosage_input}
 
-Format the output as TWO clean sections using normal line breaks (NO `<br>` tags, NO Chinese characters):
+ALWAYS output ONE single 2-column Markdown table (`Field | Label Content`) for BOTH Health Supplements and Natural/Traditional Products.
+Inside table cells, use `<br>` for line breaks (and `<br><br>` between the English text and Bahasa Melayu text). Do NOT split into two tables, do NOT use bullet points (`- `), and do NOT output any Chinese characters.
 
-### English Version
-- **Product Name:** (keep original English name)
-- **Dosage Form:** (concise English dosage form)
-- **Active Ingredients:** (list provided active ingredients with exact strength/dose per serving)
-- **Indication:** (concise indication/claim compliant with DRGD for Health Supplements or Natural Products. Use "Traditionally used for..." if it is a Natural/Traditional Product.)
-- **Dosage:** (STRICTLY dosage/intake instructions ONLY based on "{dosage_input}". Do NOT include "consult a doctor/pharmacist" here.)
-- **Storage:** (e.g., store below 30°C, protect from light and moisture.)
-- **Precaution:** (Include ONLY mandatory warnings explicitly required by the retrieved DRGD documents for this product category or listed ingredients. Place "consult a doctor/pharmacist" here ONLY if mandatory by DRGD. Mandate a child-safety warning using the EXACT wording: "Keep out of reach of children.")
-- **Net Weight:** [Placeholder]
-- **MAL Registration No.:** [Placeholder]
-- **Security Label (Hologram):** [Placeholder]
-- **Country of Origin:** Made in Malaysia
-- **Product Registration Holder by:** ELITE PROPARTNER HOLDINGS SDN. BHD., Level-2 Tower 7, Avenue 3 The Horizon, Bangsar South, NO 8, Jalan Kerinchi, 59200 Kuala Lumpur, Malaysia
-- **Distributed by:** UVACO MY SDN. BHD., 202301048886 (1542800-W) AJL 932515, Level 2, Tower 7, Avenue 3, The Horizon, Bangsar South, No. 8, Jalan Kerinchi, 59200 Kuala Lumpur Wilayah Persekutuan.
-- **Manufactured by:** [Placeholder]
-- **MFG Date:** [Placeholder]
-- **EXP Date:** [Placeholder]
-- **Batch Number:** [Placeholder]
-
-### Bahasa Melayu Version
-- **Nama Produk:** (keep original English name)
-- **Bentuk Dos:** (concise Bahasa Melayu dosage form)
-- **Bahan Aktif:** (list provided active ingredients with exact strength/dose per serving)
-- **Kegunaan:** (accurate Bahasa Melayu translation of Indication above)
-- **Dos:** (accurate Bahasa Melayu translation of Dosage above — ONLY dosage instructions, NO medical advice)
-- **Penyimpanan:** (accurate Bahasa Melayu translation of Storage above)
-- **Perhatian:** (accurate Bahasa Melayu translation of Precaution above. Mandate a child-safety warning using the EXACT wording: "Jauhkan daripada kanak-kanak.")
-- **Berat Bersih:** [Placeholder]
-- **No. Pendaftaran MAL:** [Placeholder]
-- **Label Keselamatan (Hologram):** [Placeholder]
-- **Negara Asal:** Buatan Malaysia
-- **Pemegang Pendaftaran Produk:** ELITE PROPARTNER HOLDINGS SDN. BHD., Level-2 Tower 7, Avenue 3 The Horizon, Bangsar South, NO 8, Jalan Kerinchi, 59200 Kuala Lumpur, Malaysia
-- **Diedarkan oleh:** UVACO MY SDN. BHD., 202301048886 (1542800-W) AJL 932515, Level 2, Tower 7, Avenue 3, The Horizon, Bangsar South, No. 8, Jalan Kerinchi, 59200 Kuala Lumpur Wilayah Persekutuan.
-- **Dikilangkan oleh:** [Placeholder]
-- **Tarikh Pengilangan (MFG):** [Placeholder]
-- **Tarikh Luput (EXP):** [Placeholder]
-- **Nombor Kelompok:** [Placeholder]
+| Field | Label Content |
+|---|---|
+| Product Name | (English only, keep original name) |
+| Dosage Form | (Concise dosage form name) |
+| Active Ingredients | (List ONLY the provided active ingredients with their exact strength/dose, one per line using `<br>`. Do NOT sum up or calculate total capsule/serving weight.) |
+| Indication/Kegunaan | (English indication/claim compliant with DRGD. Use "Traditionally used for..." if Natural/Traditional Product. Then `<br><br>`, then Bahasa Melayu translation.) |
+| Dosage/Dos | (STRICTLY dosage/intake instructions ONLY based on "{dosage_input}". Do NOT include "consult a doctor/pharmacist". English first, then `<br><br>`, then Bahasa Melayu translation.) |
+| Storage/Penyimpanan | (English first, e.g., store below 30°C, protect from light and moisture. Then `<br><br>`, then Bahasa Melayu translation.) |
+| Precaution/Perhatian | (English mandatory warnings required by DRGD for this category/ingredients. Place "consult a doctor/pharmacist" here ONLY if mandatory by DRGD. Always include exact wording: "Keep out of reach of children." Then `<br><br>`, then Bahasa Melayu translation with exact wording: "Jauhkan daripada kanak-kanak.") |
+| Net Weight/Berat Bersih | [Placeholder] |
+| MAL Registration No. | [Placeholder] |
+| Security Label (Hologram) | [Placeholder] |
+| Country of Origin | Made in Malaysia |
+| Product Registration Holder by/Pemegang Pendaftaran Produk | ELITE PROPARTNER HOLDINGS SDN. BHD.<br>Level-2 Tower 7, Avenue 3 The Horizon, Bangsar South, NO 8, Jalan Kerinchi, 59200 Kuala Lumpur, Malaysia |
+| Distributed by | UVACO MY SDN. BHD.<br>202301048886 (1542800-W) AJL 932515<br>Level 2, Tower 7, Avenue 3, The Horizon, Bangsar South, No. 8, Jalan Kerinchi, 59200 Kuala Lumpur Wilayah Persekutuan. |
+| Manufactured by | [Placeholder] |
+| MFG Date | [Placeholder] |
+| EXP Date | [Placeholder] |
+| Batch Number | [Placeholder] |
 """
             status_box = st.empty()
             status_box.info(UI_TEXT["searching"])
