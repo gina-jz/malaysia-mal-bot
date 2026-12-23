@@ -409,7 +409,6 @@ else:
         if not product_name.strip() or not ingredients.strip():
             st.warning(UI_TEXT["label_warn"])
         else:
-            benefit_line = f"- Desired Indications / Claims: {key_benefits}\n" if key_benefits.strip() else ""
             label_prompt = f"""
 Based on the Malaysia NPRA DRGD (including relevant Appendices for Health Supplements, Natural Products, and Labelling), generate a compliant MAL label draft for:
 - Product Name: {product_name}
