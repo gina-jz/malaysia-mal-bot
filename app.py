@@ -431,7 +431,25 @@ else:
                 form_word = "unit"
 
             serving_header = f"Each {unit_weight.strip()} {form_word} contains:" if unit_weight.strip() else "Not specified"
-
+           # 針對 Traditional / Natural Product 與 Health Supplement 強制寫死 DRGD 法定必填警語
+            is_traditional = ("traditional" in pt_lower or "natural" in pt_lower or "傳統" in pt_lower)
+            if is_traditional:
+                mandatory_precaution = (
+                    'MUST include ALL of the following exact statements:<br>'
+                    'English: "This is a traditional medicine." / "Please consult your pharmacist/doctor if symptoms persist/worsen." / '
+                    '"Pregnancy and breastfeeding: Insufficient reliable data." / "Keep out of reach of children."<br>'
+                    'Bahasa Melayu: "Ini adalah ubat tradisional." / "Sila merujuk kepada ahli farmasi/doktor jika simptom berlarutan/bertambah teruk." / '
+                    '"Kehamilan dan penyusuan: Tiada data yang mencukupi." / "Jauhkan daripada kanak-kanak."'
+                )
+            else:
+                # Health Supplement（保健品）法定強制標語
+                mandatory_precaution = (
+                    'MUST include ALL of the following exact statements:<br>'
+                    'English: "Keep out of reach of children." / "Store in a dry place below 30°C." / '
+                    '"Protect from light and moisture." / "If symptoms persist, please consult a doctor/pharmacist."<br>'
+                    'Bahasa Melayu: "Jauhkan daripada kanak-kanak." / "Simpan di tempat kering di bawah suhu 30°C." / '
+                    '"Lindungi daripada cahaya dan kelembapan." / "Jika simptom berlarutan, sila rujuk kepada doktor/ahli farmasi."'
+                )
             label_prompt = f"""
 Based on the Malaysia NPRA DRGD (including relevant Appendices for Health Supplements, Natural Products, and Labelling), generate a compliant MAL label draft for:
 - Product Name: {product_name}
@@ -451,7 +469,7 @@ Inside table cells, use `<br>` for line breaks (and `<br><br>` between the Engli
 | Indication/Kegunaan | (English indication/claim compliant with DRGD. Use "Traditionally used for..." if Natural/Traditional Product. Then `<br><br>`, then Bahasa Melayu translation.) |
 | Dosage/Dos | (STRICTLY dosage/intake instructions ONLY based on "{dosage_input}". Do NOT include "consult a doctor/pharmacist". English first, then `<br><br>`, then Bahasa Melayu translation.) |
 | Storage/Penyimpanan | (English first, e.g., store below 30°C, protect from light and moisture. Then `<br><br>`, then Bahasa Melayu translation.) |
-| Precaution/Perhatian | (English mandatory warnings required by DRGD for this category/ingredients. Place "consult a doctor/pharmacist" here ONLY if mandatory by DRGD. Always include exact wording: "Keep out of reach of children." Then `<br><br>`, then Bahasa Melayu translation with exact wording: "Jauhkan daripada kanak-kanak.") |
+| Precaution/Perhatian | ({mandatory_precaution} Plus any additional ingredient-specific mandatory warnings from the retrieved DRGD documents. Put ALL English statements first separated by `<br>`, then `<br><br>`, then ALL Bahasa Melayu statements separated by `<br>`.) |
 | Net Weight/Berat Bersih | [Placeholder] |
 | MAL Registration No. | [Placeholder] |
 | Security Label (Hologram) | [Placeholder] |
